@@ -1,0 +1,6 @@
+{% for day, items in days %}
+<div class="day">{{ day }}</div>
+{% for m in items %}
+<div class="card"><a class="t" href="{{ base }}/meetings/{{ m.id }}.html">{{ m.short_title }}</a>
+<div class="meta"><span class="tag">{{ m.kind }}</span>{% if m.pending %}영상 {{ m.clips|length }}개 · 발언 원문은 회의록 공개 후 제공{% else %}발언 {{ m.n_speeches }}건{% endif %}{% if m.agenda %} · {{ m.agenda[0] }}{% if m.agenda|length>1 %} 외 {{ m.agenda|length-1 }}건{% endif %}{% endif %}</div></div>
+{% endfor %}{% endfor %}

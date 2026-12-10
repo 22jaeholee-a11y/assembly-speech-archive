@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% set crumbs = [("법안", "/bills/"), (b.title[:40], None)] %}
+{% block title %}{{ b.title }} 논의 발언 - {{ site.name }}{% endblock %}
+{% block desc %}{{ b.title }}에 대한 국회 회의 {{ b.n_meetings }}회 논의, 직접 발언 {{ b.n_direct }}건과 영상 링크{% endblock %}
+{% block body %}
+<article class="wide" data-pagefind-body>
+<span data-pagefind-filter="유형" style="display:none">법안</span>
+<h1 data-pagefind-meta="title">{{ b.title }}</h1>
+<div class="cols">
+<aside class="side" aria-label="법안 요약">
+<section><h2>요약</h2>
+<p class="meta">회의 {{ b.n_meetings }}회<br>{% if b.n_direct %}직접 발언 {{ b.n_direct }}건{% else %}직접 발언 없음{% endif %}{% if b.n_batch %}<br>일괄 상정 묶음 발언 {{ b.n_batch }}건(추정){% endif %}</p>
+<p><a class="btn" href="{{ b.url }}" target="_blank" rel="noopener">국회 의안정보에서 보기 ↗</a></p></section>
+<section><div class="notice">수록된 회의록 범위 안에서만 집계합니다. 여러 법안을 한꺼번에 상정한 회의는 발언이 묶음 단위로만 기록되어, 해당 발언에는 <b>일괄 상정(추정)</b> 표시를 했습니다.</div></section>
+</aside>
+<div class="body">
+{% for a in b.appear %}
+<h2><a href="{{ base }}/meetings/{{ a.m.id }}.html">{{ a.m.short_title }}</a> <small class="meta">{{ a.m.date }}</small></h2>
+<p class="meta">
+{% if a.inferred %}<span class="tag">일괄 상정(추정)</span>같은 회의에서 함께 상정된 {{ a.batch }}건 묶음 심의의 발언 {{ a.speeches|length }}건{% elif a.speeches %}<span class="tag">이 안건 발언</span>{% else %}<span class="tag">안건 상정</span>발언 기록 없음(상정·의결만){% endif %}
+{% if a.m.vod_url %}· <a href="{{ a.m.vod_url }}" target="_blank" rel="noopener">▶ 회의 영상</a>{% endif %}</p>
+{% for sp in a.speeches[:3] %}
+<div class="speech{% if not sp.is_member %} gov{% endif %}"><div class="who">{{ sp.name }}<small>{{ sp.position }}{% if sp.area %} · {{ sp.area }}{% endif %}</small></div>
+<p>{{ sp.text[:250] }}{% if sp.text|length>250 %}… <a href="{{ base }}/meetings/{{ a.m.id }}.html#s{{ sp.idx }}">전문</a>{% endif %}</p></div>
+{% endfor %}
+{% if a.speeches|length>3 %}<p class="meta"><a href="{{ base }}/meetings/{{ a.m.id }}.html#s{{ a.speeches[0].idx }}">이 회의에서 발언 {{ a.speeches|length }}건 전체 보기 →</a></p>{% endif %}
+{% endfor %}
+</div>
+</div>
+</article>
+{% endblock %}

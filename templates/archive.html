@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% set crumbs = [("회의 목록", "/archive/"), (month, None)] %}
+{% block title %}{{ month }} 국회 회의 목록 ({{ count }}건) - {{ site.name }}{% endblock %}
+{% block desc %}{{ month }} 국회 상임위원회·본회의 회의 {{ count }}건의 발언 원문과 영상 링크 목록{% endblock %}
+{% block body %}
+<h1>{{ month }} 회의 목록</h1>
+<p class="meta">{{ count }}개 회의</p>
+<div class="cardgrid">{% include "_meeting_cards.html" %}</div>
+{% endblock %}

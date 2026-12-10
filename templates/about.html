@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% set crumbs = [("소개", None)] %}
+{% block title %}소개 - {{ site.name }}{% endblock %}
+{% block body %}
+<h1>소개</h1>
+<p>국회 회의록의 발언을 회의별·의원별로 찾아보고, 해당 회의 영상으로 바로 이동할 수 있게 정리한 열람 도구입니다.</p>
+<ul>
+<li>데이터 출처: 국회 <a href="https://open.assembly.go.kr" rel="noopener">열린국회정보</a> Open API, <a href="https://record.assembly.go.kr" rel="noopener">국회회의록시스템</a></li>
+<li>발언은 원문 그대로 게재하며, 요약·평가·점수화를 하지 않습니다.</li>
+<li>매일 자동으로 갱신됩니다. 정확한 내용은 항상 국회 공식 자료로 확인하세요.</li>
+</ul>
+{% endblock %}

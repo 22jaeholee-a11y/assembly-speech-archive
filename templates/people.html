@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% set crumbs = [(title, None)] %}
+{% block title %}{{ title }} ({{ people|length }}명) - {{ site.name }}{% endblock %}
+{% block desc %}{{ lead }}. 이름을 누르면 날짜별 발언 기록과 영상 링크를 볼 수 있습니다.{% endblock %}
+{% block body %}
+<h1>{{ title }}</h1>
+<p class="meta">{{ lead }}</p>
+<div class="filter"><label for="pf" class="meta">이름·지역구·직함 검색</label><input id="pf" type="search" placeholder="예: 홍길동, 서울, 장관" data-filter="#plist" data-count="#pcount"><span class="count" id="pcount"></span></div>
+<div class="grid" id="plist">{% for p in people %}<a class="item" href="{{ base }}/{{ kind }}/{{ p.slug }}.html">{{ p.name }}<br><small>{% if p.is_member %}{{ p.area }}{% else %}{{ p.position }}{% endif %} · {{ p.total }}건</small></a>{% endfor %}</div>
+{% endblock %}

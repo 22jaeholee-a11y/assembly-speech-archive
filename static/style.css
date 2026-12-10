@@ -1,0 +1,124 @@
+/* ===== 유동(fluid) 반응형 스타일 =====
+   브라우저 폭에 따라 글자·여백·검색창·목록 칸이 연속적으로 변한다(clamp/min/vw 사용).
+   계단식 breakpoint는 구조가 바뀌는 최소한(메뉴 정렬, 다크모드, 인쇄)에만 쓴다. */
+:root{
+  --bg:#faf9f6;--fg:#1d1d1b;--mut:#6b6a66;--line:#e4e1d9;--acc:#1a4d8f;--card:#fff;
+  --pad:clamp(14px,calc(3.2 * var(--vw, 1vw)),36px);          /* 좌우 여백 */
+  --wrap:1280px;                          /* 전체 최대 폭 */
+  --read:56rem;                           /* 읽기용 본문 최대 폭 */
+  --gap:clamp(8px,calc(1 * var(--vw, 1vw)),12px);
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,12px + calc(.5 * var(--vw, 1vw)),19px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html.zjs{font-size:17px}   /* 줌 모드: 크기는 CSS zoom이 조절 */
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.7 -apple-system,"Segoe UI","Noto Sans KR","Malgun Gothic",sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+[hidden]{display:none!important}
+
+/* --- 레이아웃 --- */
+.wrap{width:100%;max-width:calc(var(--wrap) + 2*var(--pad));margin:0 auto;padding:0 var(--pad)}
+header.site{border-bottom:1px solid var(--line);background:var(--card)}
+header.site .wrap{display:flex;gap:0 clamp(10px,calc(2 * var(--vw, 1vw)),24px);align-items:center;flex-wrap:wrap;padding-top:2px;padding-bottom:2px}
+header.site .brand{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:clamp(1rem,.9rem + calc(.5 * var(--vw, 1vw)),1.25rem);color:var(--fg)}
+header.site nav{display:flex;flex-wrap:wrap;gap:0 clamp(0px,calc(.5 * var(--vw, 1vw)),6px);flex:1 1 auto;justify-content:flex-end}
+header.site nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 clamp(5px,calc(1 * var(--vw, 1vw)),12px);font-size:clamp(.93rem,.88rem + calc(.25 * var(--vw, 1vw)),1rem);color:var(--mut)}
+/* 읽기용 본문은 줄 길이를 제한(좁은 화면에서는 자동으로 100%) */
+article,.card,ul.plain,.notice,.filter,.crumbs,main>h1,main>p.meta,main>h2,main>.day,footer.site{max-width:var(--read)}
+
+/* --- 타이포그래피 --- */
+h1{font-size:clamp(1.35rem,1rem + calc(1.4 * var(--vw, 1vw)),2.2rem);line-height:1.35;margin:clamp(18px,calc(3 * var(--vw, 1vw)),30px) 0 6px}
+h2{font-size:clamp(1.05rem,.95rem + calc(.5 * var(--vw, 1vw)),1.3rem);margin:clamp(22px,calc(3 * var(--vw, 1vw)),32px) 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.meta{color:var(--mut);font-size:.92rem}
+.small{font-size:.85rem}
+h1,h2,.card .t,.speech .who,ul.plain li,.crumbs{overflow-wrap:anywhere;word-break:keep-all}
+.speech p{margin:4px 0 0;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}
+
+/* --- 컴포넌트 --- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(12px,calc(1.6 * var(--vw, 1vw)),18px);margin:10px 0}
+.card .t{font-weight:600}
+.day{margin:26px 0 4px;font-weight:700;color:var(--mut);font-size:.95rem}
+.tag{display:inline-block;font-size:.78rem;border:1px solid var(--line);border-radius:99px;padding:0 9px;margin-right:6px;color:var(--mut);background:var(--card)}
+.speech{padding:12px 0;border-bottom:1px solid var(--line)}
+.speech .who{font-weight:600}.speech .who small{font-weight:400;color:var(--mut);margin-left:6px}
+.speech.gov .who{color:#5b5a55}
+.speech:target{background:#fff8d6;outline:2px solid #f2a900;outline-offset:2px;border-radius:6px;padding-left:8px}
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{padding:8px 0;border-bottom:1px solid var(--line)}
+.clip{display:flex;gap:10px;justify-content:space-between;align-items:baseline}
+.clip a{white-space:nowrap;padding:8px 0}
+/* 의원·인사 목록: 칸 너비가 폭에 비례해 변하고, 칸 수는 자동으로 늘고 줄어든다 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(132px,calc(13 * var(--vw, 1vw)),240px),1fr));gap:var(--gap)}
+.grid a{display:block;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--fg)}
+.grid small{color:var(--mut)}
+.notice{background:#fff8e6;border:1px solid #f0e2b4;border-radius:8px;padding:10px 14px;font-size:.9rem;color:#6a5a1f}
+.btn{display:inline-block;min-height:44px;line-height:30px;margin:4px 4px 4px 0;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;color:var(--fg)}
+.crumbs{font-size:.88rem;color:var(--mut);margin:18px 0 -8px}
+.crumbs a{display:inline-block;padding:10px 0;color:var(--mut)}
+.filter{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.filter input,.filter select{font:inherit;font-size:16px;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);min-width:0;flex:1 1 220px}
+.filter .count{color:var(--mut);font-size:.9rem}
+footer.site{margin:60px 0 30px;color:var(--mut);font-size:.85rem;border-top:1px solid var(--line);padding-top:16px}
+footer.site a{display:inline-block;padding:10px 4px}
+#search{margin:18px 0}
+
+/* --- 메인 검색 화면 --- */
+.hero{text-align:center;padding:clamp(24px,calc(14 * var(--vh, 1vh)),170px) 0 clamp(30px,calc(8 * var(--vh, 1vh)),80px)}
+.hero h1{font-size:clamp(1.7rem,.9rem + calc(3 * var(--vw, 1vw)),3.4rem);margin:0 0 clamp(6px,calc(1 * var(--vw, 1vw)),10px)}
+.hero>p.meta{font-size:clamp(.95rem,.9rem + calc(.3 * var(--vw, 1vw)),1.1rem)}
+.hero #search{width:min(100%,46rem);margin:clamp(16px,calc(2.6 * var(--vw, 1vw)),28px) auto 12px;text-align:left}
+.hero .pagefind-ui__search-input{font-size:clamp(16px,13px + calc(1 * var(--vw, 1vw)),20px)!important;min-height:clamp(48px,calc(4 * var(--vw, 1vw)) + 30px,60px);border-width:2px}
+.chips{margin:10px 0 6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--fg)}
+.chip:hover{border-color:var(--acc);text-decoration:none}
+.hero .small{margin-top:clamp(16px,calc(2.4 * var(--vw, 1vw)),28px)}
+.hero ~ footer.site{text-align:center;margin-left:auto;margin-right:auto}
+.pagefind-ui__search-input{font-size:16px!important;min-height:44px}   /* iOS 입력 시 자동 확대 방지 */
+
+/* --- 2단 레이아웃: 넓은 화면에서 본문 + 고정 사이드 패널 (좁으면 한 줄로 쌓임) --- */
+article.wide{max-width:none}
+.cols{display:block}
+.side section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(12px,calc(1.4 * var(--vw, 1vw)),16px);margin:0 0 var(--gap)}
+.side h2{margin:0 0 8px;padding:0;border:0;font-size:1rem}
+.side p{margin:6px 0}
+.side details>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.side ul.plain{max-height:min(calc(55 * var(--vh, 1vh)),26rem);overflow:auto;max-width:none}
+.side .notice{border:0;padding:0;background:none;font-size:.88rem}
+.cols .body .card,.cols .body .filter{max-width:none}
+@media (min-width:62rem){
+  html:not(.zjs) .cols{display:grid;grid-template-columns:minmax(0,1fr) clamp(17rem,calc(27 * var(--vw, 1vw)),26rem);gap:0 clamp(24px,calc(3 * var(--vw, 1vw)),56px);align-items:start}
+  html:not(.zjs) .cols>.body{grid-column:1;grid-row:1;min-width:0}
+  html:not(.zjs) .cols>.side{grid-column:2;grid-row:1;position:sticky;top:12px;max-height:calc(calc(100 * var(--vh, 1vh)) - 24px);overflow:auto}
+  html:not(.zjs) .cols>.side ul.plain{max-height:none;overflow:visible}   /* 사이드 패널 자체가 스크롤되므로 안쪽 스크롤은 끈다 */
+  html:not(.zjs) .cols.solo{display:block}
+  html:not(.zjs) .cols.solo>.body{max-width:var(--read)}
+}
+/* 줌 모드(마우스 환경): 줌을 반영한 레이아웃 폭이 992px 이상이면 2단 */
+html.zjs.lw .cols{display:grid;grid-template-columns:minmax(0,1fr) clamp(17rem,calc(27 * var(--vw, 1vw)),26rem);gap:0 clamp(24px,calc(3 * var(--vw, 1vw)),56px);align-items:start}
+html.zjs.lw .cols>.body{grid-column:1;grid-row:1;min-width:0}
+html.zjs.lw .cols>.side{grid-column:2;grid-row:1;position:sticky;top:12px;max-height:calc(calc(100 * var(--vh, 1vh)) - 24px);overflow:auto}
+html.zjs.lw .cols>.side ul.plain{max-height:none;overflow:visible}   /* 사이드 패널 자체가 스크롤되므로 안쪽 스크롤은 끈다 */
+html.zjs.lw .cols.solo{display:block}
+html.zjs.lw .cols.solo>.body{max-width:var(--read)}
+/* 회의 카드 목록: 넓으면 여러 칸 */
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,24rem),1fr));gap:0 var(--gap);align-items:start}
+.cardgrid .day{grid-column:1/-1;max-width:none}
+.cardgrid .card{max-width:none;margin:6px 0}
+ul.plain.multi{max-width:none;columns:24rem 3;column-gap:clamp(20px,calc(3 * var(--vw, 1vw)),48px)}
+ul.plain.multi li{break-inside:avoid}
+
+/* --- 접근성 / 터치 --- */
+.skip{position:absolute;left:-999px;top:0;background:#000;color:#fff;padding:8px 14px;z-index:99}
+.skip:focus{left:8px;top:8px}
+a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f2a900;outline-offset:2px;border-radius:3px}
+a,button,select,summary{touch-action:manipulation;-webkit-tap-highlight-color:rgba(26,77,143,.15)}
+@media (hover:hover){.card:hover{border-color:var(--acc)}}
+
+/* --- 구조가 바뀌는 지점만 breakpoint --- */
+@media (max-width:640px){html:not(.zjs) header.site nav{justify-content:flex-start}}
+html.zjs.sm header.site nav{justify-content:flex-start}   /* 좁으면 메뉴가 줄바꿈되므로 왼쪽 정렬 */
+@media (prefers-color-scheme:dark){
+  :root{--bg:#14161a;--fg:#e8e6e1;--mut:#9a988f;--line:#2b2f36;--acc:#7db1f0;--card:#1c1f25}
+  .notice{background:#2a2410;border-color:#4a3f17;color:#e6d9a3}
+  .speech:target{background:#3a3210}
+}
+@media print{header.site,.skip,#search,.filter,footer.site a[href="#top"]{display:none}body{background:#fff}}

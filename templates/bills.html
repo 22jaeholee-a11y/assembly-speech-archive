@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% set crumbs = [("법안", None)] %}
+{% block title %}법안·안건별 국회 논의 ({{ bills|length }}건) - {{ site.name }}{% endblock %}
+{% block desc %}같은 법안이 소위원회·상임위원회·본회의에서 어떻게 논의됐는지 회의별로 모아 봅니다.{% endblock %}
+{% block body %}
+<h1>법안·안건별 논의</h1>
+<p class="meta">같은 법안이 여러 회의(소위원회→상임위→본회의)에서 어떻게 논의됐는지 한곳에 모았습니다. 직접 발언이 확인되거나 2개 이상 회의에서 논의된 법안만 표시합니다.</p>
+<div class="filter"><label for="bf" class="meta">법안명 검색</label><input id="bf" type="search" placeholder="예: 조세특례제한법" data-filter="#blist" data-count="#bcount"><span class="count" id="bcount"></span></div>
+<ul class="plain multi" id="blist">
+{% for b in bills %}<li class="item"><a href="{{ base }}/bills/{{ b.slug }}.html">{{ b.title }}</a><div class="meta">회의 {{ b.n_meetings }}회 · {% if b.n_direct %}발언 {{ b.n_direct }}건{% else %}일괄 상정 묶음 발언(추정){% endif %} · 최근 {{ b.last }}</div></li>{% endfor %}
+</ul>
+{% endblock %}

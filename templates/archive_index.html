@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% set crumbs = [("회의 목록", None)] %}
+{% block title %}월별 국회 회의 목록 - {{ site.name }}{% endblock %}
+{% block desc %}월별로 모아 본 국회 회의 목록. 각 회의의 발언 원문과 영상 링크를 제공합니다.{% endblock %}
+{% block body %}
+<h1>월별 회의 목록</h1>
+<ul class="plain">{% for mo, n in months %}<li><a href="{{ base }}/archive/{{ mo }}.html">{{ mo }}</a> <span class="meta">회의 {{ n }}건</span></li>{% endfor %}</ul>
+{% endblock %}

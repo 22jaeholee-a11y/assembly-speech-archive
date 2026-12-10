@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set crumbs = [("의원" if p.is_member else "정부·기관", "/members/" if p.is_member else "/officials/"), (p.name, None)] %}
+{% block title %}{{ p.name }}{% if p.is_member %} 의원{% else %} {{ p.position }}{% endif %} 발언·영상 타임라인 - {{ site.name }}{% endblock %}
+{% block desc %}{{ p.name }}{% if p.is_member %} 의원({{ p.area }}){% else %} {{ p.position }}{% endif %}의 국회 회의 발언 {{ p.total }}건, 회의 {{ p.n_meetings }}회의 날짜별 기록과 영상 링크{% endblock %}
+{% block jsonld %}<script type="application/ld+json">{{ ({"@context":"https://schema.org","@type":"Person","name":p.name,"jobTitle":("국회의원" if p.is_member else p.position),"worksFor":{"@type":"GovernmentOrganization","name":("대한민국 국회" if p.is_member else "대한민국 정부")}}|tojson) }}</script>{% endblock %}
+{% block body %}
+<article class="wide" data-pagefind-body>
+<span data-pagefind-filter="유형" style="display:none">{{ '의원' if p.is_member else '정부·기관 인사' }}</span>
+<h1 data-pagefind-meta="title">{{ p.name }}{% if p.is_member %} 의원{% endif %}</h1>
+<div class="meta">{% if p.is_member %}{{ p.area }}{% else %}{{ p.position }}{% endif %} · 수록 기간 {{ p.first }} ~ {{ p.last }} · 회의 {{ p.n_meetings }}회 · 발언 {{ p.total }}건{% if p.n_clips %} · 영상 클립 {{ p.n_clips }}개{% endif %}</div>
+<div class="cols{% if not (p.committees or p.top_laws) %} solo{% endif %}">
+{% if p.committees or p.top_laws %}<aside class="side" aria-label="요약">
+{% if p.committees %}<section><h2>회의 참여 위원회</h2><p>{% for c,n in p.committees %}<span class="tag">{{ c }} {{ n }}회</span>{% endfor %}</p></section>{% endif %}
+{% if p.top_laws %}<section><h2>자주 언급된 법률명</h2><p class="meta">발언 중 3회 이상 언급(자동 추출·참고용)</p><p>{% for l,n in p.top_laws %}<span class="tag">{{ l }} {{ n }}회</span>{% endfor %}</p></section>{% endif %}
+</aside>{% endif %}
+<div class="body">
+<h2>날짜별 발언 기록</h2>
+{% for month, grp in p.rows|groupby('month')|reverse %}
+<div class="day">{{ month }}</div>
+{% for r in grp %}
+<div class="card">
+<div><a class="t" href="{{ base }}/meetings/{{ r.m.id }}.html">{{ r.m.short_title }}</a> <span class="meta">{{ r.m.date }} · 발언 {{ r.speeches|length }}건</span></div>
+{% for c in r.clips %}<div class="meta"><a href="{{ c.url }}" target="_blank" rel="noopener">▶ 영상{% if c.role %} ({{ c.role }}){% endif %} {{ c.duration }}</a></div>{% endfor %}
+{% if not r.clips and r.m.vod_url %}<div class="meta"><a href="{{ r.m.vod_url }}" target="_blank" rel="noopener">▶ 회의 전체 영상</a></div>{% endif %}
+{% for s in r.excerpts %}<div class="speech"><p>{{ s.text[:220] }}{% if s.text|length>220 %}… <a href="{{ base }}/meetings/{{ r.m.id }}.html#s{{ s.idx }}">전문</a>{% endif %}</p></div>{% endfor %}
+{% if r.speeches|length>2 %}<div class="meta"><a href="{{ base }}/meetings/{{ r.m.id }}.html#s{{ r.speeches[0].idx }}">이 회의 발언 {{ r.speeches|length }}건 전체 보기 →</a></div>{% endif %}
+</div>
+{% endfor %}{% endfor %}
+</div>
+</div>
+</article>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}국회 발언 검색 - 국회의원·장관 발언 원문과 영상 | {{ site.name }}{% endblock %}
+{% block desc %}국회 회의 발언을 키워드로 검색하세요. 국회의원·장관의 발언 원문을 날짜순으로 찾고 해당 영상으로 바로 이동합니다. {{ stats.meetings }}개 회의, {{ "{:,}".format(stats.speeches) }}개 발언 수록.{% endblock %}
+{% block head %}<link href="{{ base }}/pagefind/pagefind-ui.css" rel="stylesheet">{% endblock %}
+{% block jsonld %}<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"WebSite","name":site.name,"url":(site_url~base~"/") if site_url else none,"inLanguage":"ko"}|tojson }}</script>{% endblock %}
+{% block body %}
+<section class="hero">
+<h1>국회 발언 검색</h1>
+<p class="meta">국회의원·장관이 회의에서 한 발언을 검색하고, 해당 영상으로 바로 이동하세요.</p>
+<div id="search" role="search"></div>
+<noscript><p class="notice">검색에는 JavaScript가 필요합니다. 상단 메뉴의 의원·정부·기관·법안·회의 목록에서 찾아볼 수 있습니다.</p></noscript>
+<p class="chips" aria-label="검색 예시"><span class="meta">예시:</span>
+{% for q in ["예산안","국정감사","조세특례제한법","추경"] %}<a class="chip" href="{{ base }}/?q={{ q|urlencode }}">{{ q }}</a>{% endfor %}</p>
+<p class="meta small">{{ stats.meetings }}개 회의 · {{ "{:,}".format(stats.speeches) }}개 발언 · 의원 {{ stats.members }}명 수록 · 회의록은 공개 후 반영됩니다</p>
+</section>
+
+<script src="{{ base }}/pagefind/pagefind-ui.js"></script>
+<script>window.addEventListener('DOMContentLoaded',function(){if(!window.PagefindUI)return;new PagefindUI({element:"#search",showSubResults:true,showEmptyFilters:false,autofocus:window.matchMedia('(min-width:768px)').matches&&!location.search,translations:{placeholder:"발언·의원·법안 검색"}});});</script>
+{% endblock %}

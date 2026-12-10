@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ site.name }}{% endblock %}</title>
+<meta name="description" content="{% block desc %}{{ site.desc }}{% endblock %}">
+{% if site_url and path is defined %}<link rel="canonical" href="{{ site_url }}{{ base }}{{ path|urlencode }}">
+<meta property="og:url" content="{{ site_url }}{{ base }}{{ path|urlencode }}">{% endif %}
+<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="{{ site.name }}">
+<meta property="og:title" content="{{ self.title() }}"><meta property="og:description" content="{{ self.desc() }}">
+<meta name="twitter:card" content="summary"><meta name="theme-color" content="#1a4d8f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🏛%3C/text%3E%3C/svg%3E">
+<script>
+/* 데스크톱(마우스) 환경: 창 폭에 비례해 화면 전체를 확대/축소한다. 모니터 크기 화면(휴대폰 제외)에서만 적용. */
+(function(){var d=document.documentElement,DESIGN=1280,MIN=.25,MAX=2.2,fine=!/Android|iPhone|iPod|Mobi/i.test(navigator.userAgent);
+function f(){var w=window.innerWidth,h=window.innerHeight,z=1;
+if(fine){z=Math.max(MIN,Math.min(MAX,w/DESIGN));d.classList.add("zjs");d.style.zoom=z===1?"":z;}
+var lw=w/z,lh=h/z;d.style.setProperty("--vw",(lw/100)+"px");d.style.setProperty("--vh",(lh/100)+"px");
+d.classList.toggle("lw",lw>=992);d.classList.toggle("sm",lw<=640);window.__wide=lw>=992;
+document.dispatchEvent(new Event("layoutchange"));}
+f();window.addEventListener("resize",f);})();
+</script>
+<link rel="stylesheet" href="{{ base }}/style.css?v={{ asset_v }}">
+{% block head %}{% endblock %}
+{% if crumbs is defined %}{% set ns = namespace(items=[{"@type":"ListItem","position":1,"name":"홈"}] if not site_url else [{"@type":"ListItem","position":1,"name":"홈","item":site_url~base~"/"}]) %}{% for name, href in crumbs %}{% set it = {"@type":"ListItem","position":loop.index+1,"name":name} %}{% if href and site_url %}{% set _ = it.update({"item": site_url~base~href}) %}{% endif %}{% set _ = ns.items.append(it) %}{% endfor %}<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":ns.items}|tojson }}</script>{% endif %}
+{% block jsonld %}{% endblock %}
+</head><body id="top">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="{{ base }}/">{{ site.name }}</a>
+<nav aria-label="주 메뉴"><a href="{{ base }}/">검색</a><a href="{{ base }}/members/">의원</a><a href="{{ base }}/officials/">정부·기관</a><a href="{{ base }}/bills/">법안</a><a href="{{ base }}/archive/">회의 목록</a><a href="{{ base }}/about.html">소개</a></nav>
+</div></header>
+<main class="wrap" id="main">
+{% if crumbs is defined %}<nav class="crumbs" aria-label="현재 위치"><a href="{{ base }}/">홈</a>{% for name, href in crumbs %} › {% if href %}<a href="{{ base }}{{ href }}">{{ name }}</a>{% else %}<span>{{ name }}</span>{% endif %}{% endfor %}</nav>{% endif %}
+{% block body %}{% endblock %}
+<footer class="site">출처: 국회 열린국회정보 Open API 및 국회회의록시스템. 비공식 열람 편의 사이트이며, 정확한 내용은 반드시 국회 공식 회의록·영상으로 확인하세요.<br>발언은 원문 그대로 게재하며 어떠한 평가도 하지 않습니다. · <a href="{{ base }}/about.html">소개·이용 안내</a> · <a href="#top">맨 위로 ↑</a></footer>
+</main>
+<script src="{{ base }}/app.js?v={{ asset_v }}" defer></script>
+</body></html>

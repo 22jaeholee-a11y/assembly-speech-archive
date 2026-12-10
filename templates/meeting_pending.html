@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% set crumbs = [("회의 목록", "/archive/"), (m.date[:7], "/archive/" ~ m.date[:7] ~ ".html"), (m.short_title, None)] %}
+{% block title %}{{ m.short_title }} 영상 - {{ site.name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block body %}
+<article data-pagefind-body>
+<span data-pagefind-filter="유형" style="display:none">회의(회의록 대기)</span>
+<h1 data-pagefind-meta="title">{{ m.short_title }}</h1>
+<div class="meta">{{ m.date }}{% if m.time %} {{ m.time }}{% endif %} · <span class="tag">회의록 대기 중</span></div>
+<div class="notice" style="margin-top:12px">이 회의의 회의록은 아직 국회에서 공개되지 않았거나 수록되지 않았습니다. 회의록이 공개되면 발언 원문이 자동으로 채워집니다. 그 전까지는 영상 링크와 발언자 목록만 제공합니다.</div>
+<p>{% if m.vod_url %}<a href="{{ m.vod_url }}" target="_blank" rel="noopener">▶ 회의 전체 영상</a>{% endif %}</p>
+{% if m.clips %}<h2>발언 영상 ({{ m.clips|length }})</h2><ul class="plain">
+{% for c in m.clips %}<li class="clip"><span>{{ c.persons }}</span><a href="{{ c.url }}" target="_blank" rel="noopener">▶ {{ c.duration }}</a></li>{% endfor %}</ul>{% endif %}
+</article>
+{% endblock %}

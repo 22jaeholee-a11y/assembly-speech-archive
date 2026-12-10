@@ -1,0 +1,6 @@
+.env
+dist/
+data/raw/
+data/*.json
+__pycache__/
+.playwright-mcp/

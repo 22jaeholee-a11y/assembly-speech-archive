@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% set crumbs = [("회의 목록", "/archive/"), (m.date[:7], "/archive/" ~ m.date[:7] ~ ".html"), (m.short_title, None)] %}
+{% block title %}{{ m.short_title }} 발언 원문 ({{ m.date }}) - {{ site.name }}{% endblock %}
+{% block desc %}{{ m.title }} 회의록 발언 {{ m.n_speeches }}건과 영상 링크{% endblock %}
+{% block body %}
+<article class="wide" data-pagefind-body>
+<span data-pagefind-filter="유형" style="display:none">회의</span><span data-pagefind-filter="위원회" style="display:none">{{ m.committee }}</span>
+<h1 data-pagefind-meta="title">{{ m.short_title }}</h1>
+<div class="meta">{{ m.date }} · <span class="tag">{{ m.kind }}</span>{{ m.title }}</div>
+<div class="cols">
+<aside class="side" aria-label="회의 정보">
+<section><h2>회의 정보</h2>
+<p class="meta">{{ m.date }} · {{ m.kind }}<br>발언 {{ m.n_speeches }}건 · 발언자 {{ m.speakers|length }}명</p>
+<p>{% if m.vod_url %}<a class="btn" href="{{ m.vod_url }}" target="_blank" rel="noopener">▶ 회의 전체 영상</a>{% endif %}
+{% if m.pdf_url %}<a class="btn" href="{{ m.pdf_url }}" target="_blank" rel="noopener">회의록 PDF</a>{% endif %}</p></section>
+{% if m.clips %}<section><details data-auto open><summary>발언 영상 ({{ m.clips|length }})</summary><ul class="plain">
+{% for c in m.clips %}<li class="clip"><span>{{ c.persons }}</span><a href="{{ c.url }}" target="_blank" rel="noopener">▶ {{ c.duration }}</a></li>{% endfor %}</ul></details></section>{% endif %}
+{% if m["items"] %}<section><details data-auto open><summary>안건 ({{ m["items"]|length }})</summary><ul class="plain">{% for it in m["items"] %}<li>{% if it.slug %}<a href="{{ base }}/bills/{{ it.slug }}.html">{{ it.label }}</a>{% else %}{{ it.label }}{% endif %}</li>{% endfor %}</ul></details></section>{% endif %}
+</aside>
+<div class="body">
+<h2>발언 원문 ({{ m.n_speeches }})</h2>
+<div class="filter" data-pagefind-ignore><label for="spk-filter" class="meta">발언자별 보기</label><select id="spk-filter"><option value="">전체 발언자 ({{ m.speakers|length }}명)</option>{% for n, c in m.speakers %}<option value="{{ n }}">{{ n }} ({{ c }})</option>{% endfor %}</select><span class="count" id="spk-count"></span></div>
+{% for s in m.speeches %}
+<div class="speech{% if not s.is_member %} gov{% endif %}" id="s{{ loop.index }}" data-who="{{ s.name }}">
+<div class="who"><a href="{{ base }}/{{ s.href }}">{{ s.name }}</a><small>{{ s.position }}{% if s.area %} · {{ s.area }}{% endif %}</small></div>
+<p>{{ s.text }}</p></div>
+{% endfor %}
+</div>
+</div>
+</article>
+{% endblock %}
