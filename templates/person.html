@@ -19,7 +19,7 @@
 <div class="day">{{ month }}</div>
 {% for r in grp %}
 <div class="card">
-<div><a class="t" href="{{ base }}/meetings/{{ r.m.id }}.html">{{ r.m.short_title }}</a> <span class="meta">{{ r.m.date }} · 발언 {{ r.speeches|length }}건</span></div>
+<div><a class="t" href="{{ base }}/meetings/{{ r.m.id }}.html">{{ r.m.short_title }}</a> <span class="meta">{{ r.m.date }}{% if r.speeches %} · 발언 {{ r.speeches|length }}건{% else %} <span class="tag">회의록 대기 중</span> 발언 영상만 있음{% endif %}</span></div>
 {% for c in r.clips %}<div class="meta"><a href="{{ c.url }}" target="_blank" rel="noopener">▶ 영상{% if c.role %} ({{ c.role }}){% endif %} {{ c.duration }}</a></div>{% endfor %}
 {% if not r.clips and r.m.vod_url %}<div class="meta"><a href="{{ r.m.vod_url }}" target="_blank" rel="noopener">▶ 회의 전체 영상</a></div>{% endif %}
 {% for s in r.excerpts %}<div class="speech"><p>{{ s.text[:220] }}{% if s.text|length>220 %}… <a href="{{ base }}/meetings/{{ r.m.id }}.html#s{{ s.idx }}">전문</a>{% endif %}</p></div>{% endfor %}

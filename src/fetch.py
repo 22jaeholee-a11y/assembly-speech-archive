@@ -143,6 +143,73 @@ def sync_minutes(meetings: list[dict], store: Store, keep_raw: bool = False) -> 
     print(f"새로 저장한 회의록 {new}건")
 
 
+HEADER_RE = re.compile(r"제22대국회\s*제(\d+)회\s*\([^)]*\)\s*제(\d+)차\s*(.+?)\s*\((\d{4})\.(\d{2})\.(\d{2})\.\)")
+PROBE_BACK = 260   # 가장 큰 회의 ID에서 이만큼 뒤까지의 빈 번호를 점검
+PROBE_AHEAD = 40   # 가장 큰 회의 ID 이후로 이만큼 앞까지 점검
+
+
+def _compact(t: str) -> str:
+    return re.sub(r"[\s()]", "", t)
+
+
+def discover_missing(store: Store, vod: list[dict], known_kinds: dict[str, str] | None = None, months: list[str] | None = None, lo_id: int = 0) -> None:
+    """열린국회정보 API 목록에 빠졌지만 회의록 뷰어에는 공개된 22대 회의를 찾아 저장한다.
+
+    회의 ID(뷰어 id)는 연속 번호라, DB에 없는 번호를 뷰어에서 직접 조회한다.
+    - 22대가 아니거나 형식이 다른 번호는 data/ref/probe_skip.json 에 기록해 다시 조회하지 않는다.
+    - 아직 발언이 없는(미공개) 번호는 기록하지 않고 다음 실행에서 다시 확인한다.
+    """
+    skip_path = REF / "probe_skip.json"
+    skip = set(json.loads(skip_path.read_text(encoding="utf-8"))) if skip_path.exists() else set()
+    known = store.known_ids()
+    if not known:
+        return
+    hi = max(known)
+    cands = [i for i in range(max(hi - PROBE_BACK, lo_id), hi + PROBE_AHEAD + 1) if i not in known and i not in skip]
+    print(f"뷰어 직접 확인 대상 {len(cands)}건(API 목록에 없는 회의 ID)", flush=True)
+    found, new_skip = 0, set()
+    for i in cands:
+        try:
+            html = http_get(VIEWER.format(id=i)).decode("utf-8")
+        except RuntimeError:
+            time.sleep(1.0)
+            continue
+        time.sleep(1.0)
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+        x = HEADER_RE.search(text)
+        if not x:
+            if len(html) > 5000:   # 본문은 있으나 22대 회의 형식이 아님 → 다시 조회하지 않음
+                new_skip.add(i)
+            continue
+        sess, rnd, name, y, mo, d = x.groups()
+        speeches = parse_minutes(html)
+        if not speeches:
+            continue  # 아직 회의록 본문이 없음 → 다음에 재확인
+        base_name = "국회본회의" if name == "본회의" else re.sub(r"\s+", " ", re.sub(r"\((.+?)\)", r" \1", name)).strip()
+        date = f"{y}-{mo}-{d}"
+        if months and date[:7] not in months:
+            continue  # 요청한 달 밖의 회의는 저장하지 않음(월 DB가 일부만 채워지는 것 방지)
+        items = parse_agenda(html)
+        committee = base_name
+        kind = "국회본회의" if base_name == "국회본회의" else (known_kinds or {}).get(base_name.split(" ")[0], "상임위원회")
+        key = _compact(name)
+        vurl = next((v["url"] for v in vod if v["date"] == date and f"제{int(rnd)}차" in v["name"]
+                     and _compact(v["name"]).endswith(key)), None)
+        m = {
+            "id": i, "conf_id": None, "kind": kind, "committee": committee, "date": date,
+            "session": sess, "round": str(int(rnd)),
+            "title": f"제22대 제{sess}회 제{int(rnd)}차 {base_name} ({y}년 {mo}월 {d}일)",
+            "vod_url": vurl, "pdf_url": f"https://record.assembly.go.kr/assembly/viewer/minutes/download/pdf.do?id={i}",
+            "agenda": [it["label"] for it in items][:50],
+        }
+        print(f"  발견 {i}: {m['title']} (발언 {len(speeches)}건)", flush=True)
+        store.save_meeting(m, items=items, speeches=speeches)
+        found += 1
+    if new_skip:
+        skip_path.write_text(json.dumps(sorted(skip | new_skip)), encoding="utf-8")
+    print(f"API 목록에 없던 회의록 {found}건 추가")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--month", action="append", required=True, help="예: 2026-11")
@@ -160,6 +227,8 @@ def main() -> None:
     vod = collect_vod(a.month)
     print(f"영상회의록 목록 {len(vod)}건")
     store.save_vod(vod)
+    discover_missing(store, vod, {m.get("committee", "").split(" ")[0]: m.get("kind") for m in meetings if m.get("kind")},
+                     months=a.month, lo_id=min((m["id"] for m in meetings), default=0) - 5)
     clips = collect_clips([m["date"] for m in meetings] + [v["date"] for v in vod])
     print(f"발언 영상 클립 {len(clips)}건")
     store.save_clips(clips)

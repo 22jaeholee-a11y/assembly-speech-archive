@@ -216,8 +216,17 @@ def main() -> None:
             for law in LAW_RE.findall(s["text"]):
                 if law not in LAW_STOP and len(law) >= 3:
                     who["laws"][law] += 1
+    # 회의록 대기 중(영상만 있는) 회의: 클립 발언자 이름이 같고 그 이름의 인물이 한 명뿐일 때만 타임라인에 넣는다(동명이인 오연결 방지)
+    name_count = Counter(w["name"] for w in people.values())
+    pend_rows = defaultdict(list)
+    for pm in pending:
+        names = {seg.strip().split(" ")[0] for c in pm["clips"] for seg in c["persons"].split(" / ") if seg.strip()}
+        for nm in names:
+            if name_count.get(nm) == 1:
+                pend_rows[nm].append({"m": pm, "speeches": []})
     for who in people.values():
-        rows = sorted(who["by_m"].values(), key=lambda r: (r["m"]["date"], r["m"]["id"]), reverse=True)
+        rows = sorted(list(who["by_m"].values()) + pend_rows.get(who["name"], []),
+                      key=lambda r: (r["m"]["date"], str(r["m"]["id"])), reverse=True)
         for r in rows:
             r["month"] = r["m"]["date"][:7]
             r["clips"] = [
@@ -226,10 +235,12 @@ def main() -> None:
                 if (role := clip_role(c["persons"], who["name"])) is not None
             ]
             r["excerpts"] = [s for s in r["speeches"] if len(s["text"]) >= 50][:2] or r["speeches"][:1]
+        rows = [r for r in rows if r["speeches"] or r["clips"]]  # 대기 회의 중 이 인물의 클립이 없는 행은 제외
+        who["n_pending"] = sum(1 for r in rows if not r["speeches"])
         who["rows"] = rows
         who["n_meetings"] = len(rows)
         who["first"], who["last"] = rows[-1]["m"]["date"], rows[0]["m"]["date"]
-        who["committees"] = Counter(r["m"]["committee"] for r in rows if r["m"]["committee"]).most_common(6)
+        who["committees"] = Counter(r["m"].get("committee") for r in rows if r["m"].get("committee")).most_common(6)
         who["top_laws"] = [(l, c) for l, c in who["laws"].most_common(10) if c >= MIN_LAW_MENTIONS]
         who["n_clips"] = sum(len(r["clips"]) for r in rows)
 

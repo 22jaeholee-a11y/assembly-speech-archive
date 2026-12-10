@@ -57,6 +57,15 @@ class Store:
             self._cons[month] = _connect(DBDIR / f"{month}.db")
         return self._cons[month]
 
+    def known_ids(self) -> set[int]:
+        """DB(모든 월)에 이미 있는 회의 ID."""
+        ids: set[int] = set()
+        for path in sorted(DBDIR.glob("*.db")):
+            con = _connect(path)
+            ids |= {r[0] for r in con.execute("SELECT id FROM meetings")}
+            con.close()
+        return ids
+
     def has_parsed(self, meeting_id: int, date: str) -> bool:
         row = self._con(date).execute("SELECT parsed FROM meetings WHERE id=?", (meeting_id,)).fetchone()
         return bool(row and row["parsed"])
