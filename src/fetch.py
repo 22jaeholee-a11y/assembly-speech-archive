@@ -210,13 +210,48 @@ def discover_missing(store: Store, vod: list[dict], known_kinds: dict[str, str] 
     print(f"API 목록에 없던 회의록 {found}건 추가")
 
 
+def reparse_all(store: Store, months: list[str], keep_raw: bool = False) -> None:
+    """DB에 저장된 모든 회의를 다시 파싱해 저장(파서 형식이 바뀐 뒤 한 번 실행). 로컬 원본 캐시가 있으면 재사용."""
+    from db import DBDIR, _connect
+    n = 0
+    for mo in months:
+        path = DBDIR / f"{mo}.db"
+        if not path.exists():
+            continue
+        con = _connect(path)
+        rows = con.execute("SELECT * FROM meetings WHERE parsed=1 ORDER BY date, id").fetchall()
+        con.close()
+        for r in rows:
+            m = dict(r)
+            m["agenda"] = json.loads(m["agenda"] or "[]")
+            raw = RAW / f"{m['id']}.html"
+            if raw.exists():
+                html = raw.read_text(encoding="utf-8")
+            else:
+                print(f"다운로드 {m['id']} {m['title']}", flush=True)
+                html = http_get(VIEWER.format(id=m["id"])).decode("utf-8")
+                time.sleep(1.0)
+                if keep_raw:
+                    RAW.mkdir(parents=True, exist_ok=True)
+                    raw.write_text(html, encoding="utf-8")
+            store.save_meeting(m, items=parse_agenda(html), speeches=parse_minutes(html))
+            n += 1
+    print(f"재파싱 {n}건")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--month", action="append", required=True, help="예: 2026-11")
     ap.add_argument("--limit", type=int, default=0, help="최신 회의 N개만(프로토타입용)")
+    ap.add_argument("--reparse", action="store_true", help="저장된 회의록을 모두 다시 파싱(파서 형식 변경 시)")
     ap.add_argument("--keep-raw", action="store_true", help="원본 HTML도 data/raw 에 보관(디버깅용)")
     a = ap.parse_args()
 
+    if a.reparse:
+        st = Store()
+        reparse_all(st, a.month, a.keep_raw)
+        st.close()
+        return
     meetings = collect_meetings(a.month)
     if a.limit:
         meetings = meetings[: a.limit]

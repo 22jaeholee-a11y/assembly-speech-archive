@@ -21,7 +21,7 @@
 {% if a.m.vod_url %}· <a href="{{ a.m.vod_url }}" target="_blank" rel="noopener">▶ 회의 영상</a>{% endif %}</p>
 {% for sp in a.speeches[:3] %}
 <div class="speech{% if not sp.is_member %} gov{% endif %}"><div class="who">{{ sp.name }}<small>{{ sp.position }}{% if sp.area %} · {{ sp.area }}{% endif %}</small></div>
-<p>{{ sp.text[:250] }}{% if sp.text|length>250 %}… <a href="{{ base }}/meetings/{{ a.m.id }}.html#s{{ sp.idx }}">전문</a>{% endif %}</p></div>
+<p>{{ sp.text[:250]|replace("\n"," ") }}{% if sp.text|length>250 %}… <a href="{{ base }}/meetings/{{ a.m.id }}.html#s{{ sp.idx }}">전문</a>{% endif %}</p></div>
 {% endfor %}
 {% if a.speeches|length>3 %}<p class="meta"><a href="{{ base }}/meetings/{{ a.m.id }}.html#s{{ a.speeches[0].idx }}">이 회의에서 발언 {{ a.speeches|length }}건 전체 보기 →</a></p>{% endif %}
 {% endfor %}

@@ -41,7 +41,7 @@ def parse_minutes(html: str) -> list[dict]:
                 "position": pos,
                 "area": area,
                 "is_member": bool(area),  # 지역구/비례 표기가 있으면 국회의원
-                "text": " ".join(lines),
+                "text": "\n".join(lines),  # 원본의 줄(문단) 구분을 유지
             }
         )
     return out
