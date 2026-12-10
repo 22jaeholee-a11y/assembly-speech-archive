@@ -26,7 +26,9 @@ from db import load_all
 
 DIST = ROOT / "dist"
 BASE = os.environ.get("BASE_URL", "").rstrip("/")
-SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+# 우선순위: SITE_URL 환경변수 > 기본 배포 주소(커스텀 도메인을 쓰면 SITE_URL로 덮어쓰기)
+DEFAULT_SITE_URL = "https://assembly-speech-archive-seven.vercel.app"
+SITE_URL = (os.environ.get("SITE_URL") or ("" if os.environ.get("NO_SITE_URL") else DEFAULT_SITE_URL)).rstrip("/")
 SITE = {"name": "국회 발언 아카이브", "desc": "국회의원·장관의 회의 발언을 시간순으로 찾고 해당 영상으로 바로 이동"}
 TAIL_RE = re.compile(r"제\d+차\s+(.+?)\s*(?:\(|$)")
 # 법률명 자동 추출: '~법', '~법률' (일반 단어 '방법/불법' 등 제외)
