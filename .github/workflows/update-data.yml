@@ -1,4 +1,7 @@
-name: daily-build-and-deploy
+name: daily-data-update
+
+# 국회 데이터를 수집해 data/db(SQLite)에 커밋한다.
+# 사이트 빌드·배포는 Vercel이 담당한다(커밋 푸시 → Vercel 자동 배포).
 
 on:
   schedule:
@@ -10,24 +13,20 @@ on:
         required: false
 
 permissions:
-  contents: write   # data/db(SQLite) 변경분을 저장소에 커밋하기 위해 필요
-  pages: write
-  id-token: write
+  contents: write   # data/db 변경분을 저장소에 커밋하기 위해 필요
 
 concurrency:
-  group: pages
+  group: data-update
   cancel-in-progress: false
 
 jobs:
-  build:
+  update:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
-      - uses: actions/setup-node@v4
-        with: { node-version: "22" }
       - run: pip install -r requirements.txt
 
       - name: 수집
@@ -39,34 +38,14 @@ jobs:
           ARGS=""; for m in $MONTHS; do ARGS="$ARGS --month $m"; done
           python src/fetch.py $ARGS
 
-      # 누적 데이터는 캐시가 아니라 저장소(data/db/*.db)에 보관한다. 바뀐 월 파일만 커밋된다.
       - name: DB 변경분 커밋
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/db
+          git add data/db data/ref
           if ! git diff --cached --quiet; then
             git commit -m "data: $(date -u +%F)"
             git push
+          else
+            echo "변경 없음"
           fi
-
-      - name: 사이트 생성
-        env:
-          BASE_URL: /${{ github.event.repository.name }}
-          SITE_URL: https://${{ github.repository_owner }}.github.io
-        run: |
-          python src/build.py
-          npx --yes pagefind --site dist
-
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.d.outputs.page_url }}
-    steps:
-      - id: d
-        uses: actions/deploy-pages@v4
