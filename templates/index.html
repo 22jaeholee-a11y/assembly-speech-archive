@@ -9,8 +9,8 @@
 <p class="meta">국회의원·장관이 회의에서 한 발언을 검색하고, 해당 영상으로 바로 이동하세요.</p>
 <div id="search" role="search"></div>
 <noscript><p class="notice">검색에는 JavaScript가 필요합니다. 상단 메뉴의 의원·정부·기관·법안·회의 목록에서 찾아볼 수 있습니다.</p></noscript>
-<p class="chips" aria-label="검색 예시"><span class="meta">예시:</span>
-{% for q in ["예산안","국정감사","조세특례제한법","추경"] %}<a class="chip" href="{{ base }}/?q={{ q|urlencode }}">{{ q }}</a>{% endfor %}</p>
+<p class="chips" aria-label="추천 검색어"><span class="meta">추천{% if suggest_date %} ({{ suggest_date[5:7]|int }}월 {{ suggest_date[8:10]|int }}일 회의 기준){% endif %}:</span>
+{% for q in suggest %}<a class="chip" href="{{ base }}/?q={{ q|urlencode }}">{{ q }}</a>{% endfor %}</p>
 <p class="meta small">{{ stats.meetings }}개 회의 · {{ "{:,}".format(stats.speeches) }}개 발언 · 의원 {{ stats.members }}명 수록 · 회의록은 공개 후 반영됩니다</p>
 </section>
 

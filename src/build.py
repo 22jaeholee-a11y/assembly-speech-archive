@@ -41,6 +41,39 @@ MIN_LAW_MENTIONS = 3
 HANJA_RE = re.compile(r"[一-鿿㐀-䶿豈-﫿]")
 
 
+SUGGEST_STOP = {"현행법", "특별법", "관련법", "개정법", "해당법", "기본법", "이법", "본법", "동법", "각법", "신법", "구법", "타법",
+                "모법", "시행법", "개별법", "일반법", "개정안법", "제정법", "법", "근거법", "상위법", "하위법", "별도법", "원칙법", "진흥법", "지원법", "관리법", "보호법", "촉진법", "육성법"}
+DEFAULT_SUGGEST = ["예산안", "국정감사", "조세특례제한법", "추경"]
+
+
+def trending_keywords(loaded, want=5, min_speeches=2, max_days=5):
+    """추천 검색어: 회의록이 반영된 가장 최근 날짜의 발언에서 가장 많이 언급된 법률명.
+    부족하면 직전 날짜로 넓혀 채운다. 평가·순위가 아니라 '언급된 발언 수' 사실만 사용. (키워드, 기준일) 반환"""
+    by_date = defaultdict(list)
+    for m in loaded:
+        if m.get("speeches"):
+            by_date[m["date"]].append(m)
+    dates = sorted(by_date, reverse=True)[:max_days]
+    if not dates:
+        return DEFAULT_SUGGEST, ""
+    picked, base_date = [], dates[0]
+    for d in dates:
+        cnt = Counter()
+        for m in by_date[d]:
+            for sp in m["speeches"]:
+                for law in set(LAW_RE.findall(sp["text"])):
+                    if law not in LAW_STOP and law not in SUGGEST_STOP and len(law) >= 3:
+                        cnt[law] += 1
+        for law, n in cnt.most_common():
+            if n >= min_speeches and law not in picked:
+                picked.append(law)
+            if len(picked) >= want:
+                break
+        if len(picked) >= want:
+            break
+    return (picked or DEFAULT_SUGGEST), base_date
+
+
 def make_name_fixer():
     """회의록에 한자로 표기된 의원 이름을 한글로 바꾼다(공식 의원 명단 기준, 지역구로 동명이인 구분)."""
     path = REF / "members.json"
@@ -309,7 +342,8 @@ def main() -> None:
     for mo, v in month_items.items():
         write(f"archive/{mo}.html", "archive.html", month=mo, count=len(v), days=by_day(v))
     write("archive/index.html", "archive_index.html", months=months)
-    write("index.html", "index.html", days=recent, stats=stats, months=months)
+    suggest, suggest_date = trending_keywords(loaded)
+    write("index.html", "index.html", days=recent, stats=stats, months=months, suggest=suggest, suggest_date=suggest_date)
     write("search.html", "search.html")
     write("404.html", "404.html")
     write("about.html", "about.html")
